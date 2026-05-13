@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>REDFONTS - ТЕМНАЯ ТЕМА</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Montserrat:wght@900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dark: '#030000',
+                        panel: '#0a0000',
+                        neon: '#ff0000',
+                        neonGlow: 'rgba(255, 0, 0, 0.5)',
+                        borderRed: '#330000',
+                        textDim: '#882222',
+                        textBright: '#ff3333'
+                    },
+                    fontFamily: {
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                        logo: ['Montserrat', 'sans-serif'],
+                        // Запрашиваемые шрифты
+                        'comic': ['"Comic Sans MS"', 'cursive', 'sans-serif'],
+                        'baskerville': ['"Baskerville Old Face"', '"Baskerville"', 'serif']
+                    },
+                    boxShadow: {
+                        'neon': '0 0 10px rgba(255, 0, 0, 0.5), inset 0 0 10px rgba(255, 0, 0, 0.1)',
+                        'neon-strong': '0 0 15px rgba(255, 0, 0, 0.8), inset 0 0 10px rgba(255, 0, 0, 0.2)',
+                        'text-neon': '0 0 8px rgba(255, 0, 0, 0.8)'
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #030000;
+            color: #ff3333;
+            font-family: 'JetBrains Mono', monospace;
+            background-image: radial-gradient(circle at 50% 50%, #0a0000 0%, #000000 100%);
+            min-height: 100vh;
+        }
+
+        /* Текст логотипа с обводкой и свечением */
+        .logo-text {
+            font-family: 'Montserrat', sans-serif;
+            font-weight: 900;
+            letter-spacing: 0.2em;
+            color: transparent;
+            -webkit-text-stroke: 1px #ff0000;
+            text-shadow: 0 0 15px rgba(255, 0, 0, 0.6);
+        }
+
+        /* Кастомные ползунки в стиле скриншота */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+            width: 100%;
+        }
+        input[type=range]:focus {
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 2px;
+            cursor: pointer;
+            background: #440000;
+            border-radius: 1px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 12px;
+            width: 12px;
+            border-radius: 50%;
+            background: #ff0000;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -5px;
+            box-shadow: 0 0 10px 2px rgba(255, 0, 0, 0.8);
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.3);
+        }
+
+        /* Кастомный скроллбар */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #030000;
+            border-left: 1px solid #330000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #550000;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #ff0000;
+            box-shadow: 0 0 10px #ff0000;
+        }
+
+        /* Инпуты */
+        .cyber-input {
+            background: rgba(10, 0, 0, 0.8);
+            border: 1px solid #440000;
+            color: #ff3333;
+            transition: all 0.3s ease;
+        }
+        .cyber-input:focus {
+            outline: none;
+            border-color: #ff0000;
+            box-shadow: inset 0 0 10px rgba(255, 0, 0, 0.2);
+        }
+
+        /* Панели */
+        .cyber-panel {
+            border: 1px solid #330000;
+            background: rgba(5, 0, 0, 0.6);
+            border-radius: 8px;
+        }
+
+        .font-preview-container {
+            position: relative;
+        }
+        .font-preview-container::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: repeating-linear-gradient(
+                0deg,
+                transparent,
+                transparent 2px,
+                rgba(255, 0, 0, 0.02) 2px,
+                rgba(255, 0, 0, 0.02) 4px
+            );
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body class="p-4 md:p-6 flex flex-col h-screen overflow-hidden">
+    
+    <!-- Оверлей для затемнения фона при открытом меню -->
+    <div id="menuOverlay" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-[45] hidden transition-opacity duration-300 opacity-0 pointer-events-auto"></div>
+
+    <!-- Шапка (как на скрине) -->
+    <header class="flex items-center mb-6 pl-2 relative z-[60]">
+        <button id="menuBtn" class="mr-6 z-[60] w-8 h-6 flex flex-col justify-between group cursor-pointer relative">
+            <div id="burgerLine1" class="h-[3px] w-full bg-neon group-hover:bg-white shadow-[0_0_8px_rgba(255,0,0,0.8)] group-hover:shadow-[0_0_10px_#fff] transition-all duration-300 rounded"></div>
+            <div id="burgerLine2" class="h-[3px] w-full bg-neon group-hover:bg-white shadow-[0_0_8px_rgba(255,0,0,0.8)] group-hover:shadow-[0_0_10px_#fff] transition-all duration-300 rounded"></div>
+            <div id="burgerLine3" class="h-[3px] w-full bg-neon group-hover:bg-white shadow-[0_0_8px_rgba(255,0,0,0.8)] group-hover:shadow-[0_0_10px_#fff] transition-all duration-300 rounded"></div>
+        </button>
+        <h1 class="logo-text text-3xl md:text-4xl uppercase pointer-events-none">REDFONTS</h1>
+
+        <!-- Полноценное выезжающее боковое меню (Drawer) -->
+        <div id="sideMenu" class="fixed top-0 left-0 z-[50] cyber-panel p-6 pt-28 flex flex-col gap-6 h-full w-72 md:w-80 border-t-0 border-l-0 border-b-0 border-r border-neon shadow-[15px_0_30px_rgba(255,0,0,0.15)] bg-[#030000]/95 backdrop-blur-xl transform -translate-x-full transition-transform duration-300">
+            <div class="text-[10px] text-textDim uppercase tracking-[0.2em] font-bold border-b border-borderRed pb-3 mb-2">
+                ДРУГИЕ ПРОЕКТЫ VELD PRODUCTION
+            </div>
+            <button onclick="openConfirm('https://sirbalbeska2222-bit.github.io/google/')" class="text-left text-sm text-textBright hover:text-neon hover:translate-x-2 transition-transform duration-300 uppercase tracking-widest font-bold flex items-center group">
+                <i class="fa-solid fa-film w-6 text-center mr-3 text-borderRed group-hover:text-neon transition-colors duration-300"></i>РАЗДЕЛИТЕЛЬ КАДРОВ
+            </button>
+            <button onclick="openConfirm('https://sirbalbeska2222-bit.github.io/reddither/')" class="text-left text-sm text-textBright hover:text-neon hover:translate-x-2 transition-transform duration-300 uppercase tracking-widest font-bold flex items-center group">
+                <i class="fa-solid fa-image w-6 text-center mr-3 text-borderRed group-hover:text-neon transition-colors duration-300"></i>REDDITHER
+            </button>
+        </div>
+    </header>
+
+    <!-- Панель управления (как на скрине) -->
+    <section class="cyber-panel p-4 md:p-6 mb-6 flex flex-col md:flex-row gap-6 md:items-end">
+        
+        <!-- Источник / Поиск -->
+        <div class="w-full md:w-1/3">
+            <label class="block text-[10px] text-textDim uppercase tracking-widest mb-2 font-bold">ПОИСК ШРИФТА</label>
+            <input 
+                type="text" 
+                id="searchInput" 
+                placeholder="ВВЕДИТЕ НАЗВАНИЕ..." 
+                class="cyber-input w-full py-2 px-4 rounded text-sm uppercase tracking-wider"
+            >
+        </div>
+
+        <!-- Масштаб / Размер -->
+        <div class="w-full md:w-2/3 flex flex-col md:flex-row gap-6">
+            <!-- Категория (Селект) -->
+            <div class="w-full md:w-1/4">
+                <label class="block text-[10px] text-textDim uppercase tracking-widest mb-2 font-bold">КАТЕГОРИЯ</label>
+                <div class="relative">
+                    <select id="categorySelect" class="cyber-input w-full py-2 px-4 rounded text-sm uppercase tracking-wider appearance-none cursor-pointer">
+                        <option value="all">ВСЕ</option>
+                        <option value="serif">С ЗАСЕЧКАМИ</option>
+                        <option value="sans-serif">БЕЗ ЗАСЕЧЕК</option>
+                        <option value="handwriting">РУКОПИСНЫЕ</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down absolute right-4 top-1/2 transform -translate-y-1/2 text-textDim pointer-events-none"></i>
+                </div>
+            </div>
+
+            <!-- Ползунок размера (как "ГЛУБИНА" на скрине) -->
+            <div class="w-full md:w-1/2 relative top-1">
+                <div class="flex justify-between text-[10px] text-textDim font-bold uppercase tracking-widest mb-4">
+                    <span>РАЗМЕР</span>
+                    <span id="fontSizeDisplay">24px</span>
+                </div>
+                <input type="range" id="fontSizeSlider" min="12" max="120" value="24">
+            </div>
+            
+            <!-- Ползунок межбуквенного интервала (как "КОНТРАСТ" на скрине) -->
+            <div class="w-full md:w-1/4 relative top-1">
+                <div class="flex justify-between text-[10px] text-textDim font-bold uppercase tracking-widest mb-4">
+                    <span>ИНТЕРВАЛ</span>
+                    <span id="letterSpacingDisplay">0px</span>
+                </div>
+                <input type="range" id="letterSpacingSlider" min="-5" max="20" value="0">
+            </div>
+        </div>
+    </section>
+
+    <section class="flex-grow flex flex-col md:flex-row gap-6 min-h-0">
+        
+        <!-- Сайдбар со списком шрифтов -->
+        <div class="w-full md:w-1/4 cyber-panel flex flex-col overflow-hidden">
+            <div class="p-3 border-b border-borderRed bg-dark/50 flex justify-end items-center">
+                <span id="fontCountDisplay" class="text-xs text-neon font-bold">0</span>
+            </div>
+            <div id="fontList" class="overflow-y-auto flex-grow p-2 space-y-1">
+                <!-- Элементы списка генерируются через JS -->
+            </div>
+        </div>
+
+        <!-- Центральная область превью (Большой экран) -->
+        <div class="w-full md:w-3/4 cyber-panel flex flex-col relative overflow-hidden">
+            
+            <!-- Настройки текста для превью -->
+            <div class="absolute top-4 left-4 right-4 z-10 flex gap-2">
+                <input 
+                    type="text" 
+                    id="previewTextInput" 
+                    value="The quick brown fox jumps over the lazy dog. Съешь же ещё этих мягких французских булок." 
+                    class="cyber-input w-full py-2 px-4 rounded text-sm bg-black/80 backdrop-blur-sm"
+                    placeholder="ВВЕДИТЕ ТЕКСТ ДЛЯ ПРЕВЬЮ..."
+                >
+            </div>
+
+            <!-- Область отображения -->
+            <div class="font-preview-container flex-grow flex items-center justify-center p-8 mt-12 overflow-hidden">
+                <div id="mainPreviewText" class="text-center transition-all duration-300 break-words w-full" style="font-size: 24px;">
+                    ОЖИДАНИЕ ВЫБОРА ШРИФТА...
+                </div>
+            </div>
+
+            <!-- Нижняя панель действий -->
+            <div class="border-t border-borderRed p-4 flex justify-between items-center bg-dark/80">
+                <div id="currentFontInfo" class="flex flex-col">
+                    <span id="currentFontName" class="text-lg text-neon font-bold uppercase tracking-wider">ШРИФТ НЕ ВЫБРАН</span>
+                    <span id="currentFontAuthor" class="text-xs text-textDim">...</span>
+                </div>
+                
+                <div class="flex gap-4">
+                    <button id="btnCopyCss" class="hidden px-4 py-2 border border-borderRed text-textDim hover:text-neon hover:border-neon hover:shadow-neon transition-all rounded text-xs uppercase tracking-widest font-bold">
+                        <i class="fa-solid fa-code mr-2"></i>CSS
+                    </button>
+                    <!-- Кнопка реального скачивания -->
+                    <button id="btnDownload" class="hidden px-6 py-2 bg-red-950/40 border border-neon text-neon hover:bg-neon hover:text-black hover:shadow-neon-strong transition-all rounded text-xs uppercase tracking-widest font-bold">
+                        <i class="fa-solid fa-download mr-2"></i>СКАЧАТЬ
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Иконки в правом нижнем углу (как на скрине) -->
+            <div class="absolute bottom-20 right-4 flex flex-col gap-2">
+                <button class="w-8 h-8 rounded-full border border-borderRed text-textDim hover:border-neon hover:text-neon transition-colors flex items-center justify-center bg-dark">
+                    <i class="fa-solid fa-info text-xs"></i>
+                </button>
+                <button class="w-8 h-8 rounded-full border border-borderRed text-textDim hover:border-neon hover:text-neon transition-colors flex items-center justify-center bg-dark">
+                    <i class="fa-solid fa-expand text-xs"></i>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Подвал -->
+    <footer class="mt-4 text-center text-[10px] text-textDim uppercase tracking-[0.3em] font-bold">
+        VELD PRODUCTION © 2026
+    </footer>
+
+    <!-- Модальное окно подтверждения перехода -->
+    <div id="redirectModal" class="hidden fixed inset-0 z-[100] bg-black/90 flex items-center justify-center backdrop-blur-md">
+        <div class="cyber-panel p-8 max-w-sm w-full flex flex-col items-center border border-neon shadow-neon-strong mx-4 relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-1 bg-neon shadow-neon"></div>
+            <i class="fa-solid fa-share-from-square text-4xl text-neon mb-4 mt-2"></i>
+            <h2 class="text-neon text-xl font-bold mb-2 text-center uppercase tracking-widest">ПЕРЕХОД ПО ССЫЛКЕ</h2>
+            <p class="text-textDim text-xs text-center mb-8 uppercase tracking-wider">Вы собираетесь покинуть REDFONTS. Продолжить?</p>
+            <div class="flex gap-4 w-full">
+                <button id="btnModalYes" class="flex-1 py-3 bg-red-950/60 border border-neon text-neon hover:bg-neon hover:text-black hover:shadow-neon-strong transition-all rounded text-xs uppercase tracking-widest font-bold">ДА</button>
+                <button id="btnModalNo" class="flex-1 py-3 border border-borderRed text-textDim hover:text-neon hover:border-neon transition-all rounded text-xs uppercase tracking-widest font-bold">НЕТ</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // База данных шрифтов (изначально локальные/системные, затем загрузим базу "всей планеты")
+        let fontsData = [
+            {
+                id: 'comic-sans-ms',
+                name: 'Comic Sans MS',
+                author: 'Vincent Connare (System)',
+                category: 'handwriting',
+                cssFamily: '"Comic Sans MS", "Comic Sans", cursive',
+                isGoogleFont: false
+            },
+            {
+                id: 'baskerville',
+                name: 'Baskerville Old Face',
+                author: 'Isaac Moore (System)',
+                category: 'serif',
+                cssFamily: '"Baskerville Old Face", Baskerville, serif',
+                isGoogleFont: false
+            },
+            // Санс-сериф (Без засечек)
+            { id: 'roboto', name: 'Roboto', author: 'Google', category: 'sans-serif', cssFamily: '"Roboto", sans-serif', isGoogleFont: true },
+            { id: 'open-sans', name: 'Open Sans', author: 'Google', category: 'sans-serif', cssFamily: '"Open Sans", sans-serif', isGoogleFont: true },
+            { id: 'montserrat', name: 'Montserrat', author: 'Google', category: 'sans-serif', cssFamily: '"Montserrat", sans-serif', isGoogleFont: true },
+            { id: 'lato', name: 'Lato', author: 'Google', category: 'sans-serif', cssFamily: '"Lato", sans-serif', isGoogleFont: true },
+            { id: 'poppins', name: 'Poppins', author: 'Google', category: 'sans-serif', cssFamily: '"Poppins", sans-serif', isGoogleFont: true },
+            { id: 'oswald', name: 'Oswald', author: 'Google', category: 'sans-serif', cssFamily: '"Oswald", sans-serif', isGoogleFont: true },
+            { id: 'raleway', name: 'Raleway', author: 'Google', category: 'sans-serif', cssFamily: '"Raleway", sans-serif', isGoogleFont: true },
+            { id: 'inter', name: 'Inter', author: 'Google', category: 'sans-serif', cssFamily: '"Inter", sans-serif', isGoogleFont: true },
+            { id: 'ubuntu', name: 'Ubuntu', author: 'Google', category: 'sans-serif', cssFamily: '"Ubuntu", sans-serif', isGoogleFont: true },
+            { id: 'nunito', name: 'Nunito', author: 'Google', category: 'sans-serif', cssFamily: '"Nunito", sans-serif', isGoogleFont: true },
+            { id: 'noto-sans', name: 'Noto Sans', author: 'Google', category: 'sans-serif', cssFamily: '"Noto Sans", sans-serif', isGoogleFont: true },
+            { id: 'source-sans-3', name: 'Source Sans 3', author: 'Google', category: 'sans-serif', cssFamily: '"Source Sans 3", sans-serif', isGoogleFont: true },
+            { id: 'pt-sans', name: 'PT Sans', author: 'Google', category: 'sans-serif', cssFamily: '"PT Sans", sans-serif', isGoogleFont: true },
+            { id: 'fira-sans', name: 'Fira Sans', author: 'Google', category: 'sans-serif', cssFamily: '"Fira Sans", sans-serif', isGoogleFont: true },
+            { id: 'work-sans', name: 'Work Sans', author: 'Google', category: 'sans-serif', cssFamily: '"Work Sans", sans-serif', isGoogleFont: true },
+            { id: 'quicksand', name: 'Quicksand', author: 'Google', category: 'sans-serif', cssFamily: '"Quicksand", sans-serif', isGoogleFont: true },
+            { id: 'rubik', name: 'Rubik', author: 'Google', category: 'sans-serif', cssFamily: '"Rubik", sans-serif', isGoogleFont: true },
+            { id: 'mukta', name: 'Mukta', author: 'Google', category: 'sans-serif', cssFamily: '"Mukta", sans-serif', isGoogleFont: true },
+            { id: 'karla', name: 'Karla', author: 'Google', category: 'sans-serif', cssFamily: '"Karla", sans-serif', isGoogleFont: true },
+            { id: 'asap', name: 'Asap', author: 'Google', category: 'sans-serif', cssFamily: '"Asap", sans-serif', isGoogleFont: true },
+            { id: 'hind', name: 'Hind', author: 'Google', category: 'sans-serif', cssFamily: '"Hind", sans-serif', isGoogleFont: true },
+            { id: 'heebo', name: 'Heebo', author: 'Google', category: 'sans-serif', cssFamily: '"Heebo", sans-serif', isGoogleFont: true },
+            { id: 'cabin', name: 'Cabin', author: 'Google', category: 'sans-serif', cssFamily: '"Cabin", sans-serif', isGoogleFont: true },
+            { id: 'oxygen', name: 'Oxygen', author: 'Google', category: 'sans-serif', cssFamily: '"Oxygen", sans-serif', isGoogleFont: true },
+            { id: 'exo-2', name: 'Exo 2', author: 'Google', category: 'sans-serif', cssFamily: '"Exo 2", sans-serif', isGoogleFont: true },
+            { id: 'varela-round', name: 'Varela Round', author: 'Google', category: 'sans-serif', cssFamily: '"Varela Round", sans-serif', isGoogleFont: true },
+            { id: 'kanit', name: 'Kanit', author: 'Google', category: 'sans-serif', cssFamily: '"Kanit", sans-serif', isGoogleFont: true },
+            { id: 'titillium-web', name: 'Titillium Web', author: 'Google', category: 'sans-serif', cssFamily: '"Titillium Web", sans-serif', isGoogleFont: true },
+            { id: 'overpass', name: 'Overpass', author: 'Google', category: 'sans-serif', cssFamily: '"Overpass", sans-serif', isGoogleFont: true },
+            { id: 'signika', name: 'Signika', author: 'Google', category: 'sans-serif', cssFamily: '"Signika", sans-serif', isGoogleFont: true },
+            { id: 'josefin-sans', name: 'Josefin Sans', author: 'Google', category: 'sans-serif', cssFamily: '"Josefin Sans", sans-serif', isGoogleFont: true },
+            { id: 'abel', name: 'Abel', author: 'Google', category: 'sans-serif', cssFamily: '"Abel", sans-serif', isGoogleFont: true },
+            { id: 'manrope', name: 'Manrope', author: 'Google', category: 'sans-serif', cssFamily: '"Manrope", sans-serif', isGoogleFont: true },
+            { id: 'dosis', name: 'Dosis', author: 'Google', category: 'sans-serif', cssFamily: '"Dosis", sans-serif', isGoogleFont: true },
+            { id: 'mulish', name: 'Mulish', author: 'Google', category: 'sans-serif', cssFamily: '"Mulish", sans-serif', isGoogleFont: true },
+            { id: 'questrial', name: 'Questrial', author: 'Google', category: 'sans-serif', cssFamily: '"Questrial", sans-serif', isGoogleFont: true },
+            { id: 'bebas-neue', name: 'Bebas Neue', author: 'Google', category: 'sans-serif', cssFamily: '"Bebas Neue", sans-serif', isGoogleFont: true },
+            { id: 'teko', name: 'Teko', author: 'Google', category: 'sans-serif', cssFamily: '"Teko", sans-serif', isGoogleFont: true },
+            { id: 'anton', name: 'Anton', author: 'Google', category: 'sans-serif', cssFamily: '"Anton", sans-serif', isGoogleFont: true },
+            { id: 'comfortaa', name: 'Comfortaa', author: 'Google', category: 'sans-serif', cssFamily: '"Comfortaa", sans-serif', isGoogleFont: true },
+            
+            // Сериф (С засечками)
+            { id: 'playfair-display', name: 'Playfair Display', author: 'Google', category: 'serif', cssFamily: '"Playfair Display", serif', isGoogleFont: true },
+            { id: 'merriweather', name: 'Merriweather', author: 'Google', category: 'serif', cssFamily: '"Merriweather", serif', isGoogleFont: true },
+            { id: 'pt-serif', name: 'PT Serif', author: 'Google', category: 'serif', cssFamily: '"PT Serif", serif', isGoogleFont: true },
+            { id: 'lora', name: 'Lora', author: 'Google', category: 'serif', cssFamily: '"Lora", serif', isGoogleFont: true },
+            { id: 'noto-serif', name: 'Noto Serif', author: 'Google', category: 'serif', cssFamily: '"Noto Serif", serif', isGoogleFont: true },
+            { id: 'crimson-text', name: 'Crimson Text', author: 'Google', category: 'serif', cssFamily: '"Crimson Text", serif', isGoogleFont: true },
+            { id: 'eb-garamond', name: 'EB Garamond', author: 'Google', category: 'serif', cssFamily: '"EB Garamond", serif', isGoogleFont: true },
+            { id: 'libre-baskerville', name: 'Libre Baskerville', author: 'Google', category: 'serif', cssFamily: '"Libre Baskerville", serif', isGoogleFont: true },
+            { id: 'bitter', name: 'Bitter', author: 'Google', category: 'serif', cssFamily: '"Bitter", serif', isGoogleFont: true },
+            { id: 'josefin-slab', name: 'Josefin Slab', author: 'Google', category: 'serif', cssFamily: '"Josefin Slab", serif', isGoogleFont: true },
+            { id: 'arvo', name: 'Arvo', author: 'Google', category: 'serif', cssFamily: '"Arvo", serif', isGoogleFont: true },
+            { id: 'cormorant-garamond', name: 'Cormorant Garamond', author: 'Google', category: 'serif', cssFamily: '"Cormorant Garamond", serif', isGoogleFont: true },
+            { id: 'vollkorn', name: 'Vollkorn', author: 'Google', category: 'serif', cssFamily: '"Vollkorn", serif', isGoogleFont: true },
+            { id: 'zilla-slab', name: 'Zilla Slab', author: 'Google', category: 'serif', cssFamily: '"Zilla Slab", serif', isGoogleFont: true },
+            { id: 'cinzel', name: 'Cinzel', author: 'Google', category: 'serif', cssFamily: '"Cinzel", serif', isGoogleFont: true },
+
+            // Рукописные (Handwriting)
+            { id: 'pacifico', name: 'Pacifico', author: 'Google', category: 'handwriting', cssFamily: '"Pacifico", cursive', isGoogleFont: true },
+            { id: 'caveat', name: 'Caveat', author: 'Google', category: 'handwriting', cssFamily: '"Caveat", cursive', isGoogleFont: true },
+            { id: 'dancing-script', name: 'Dancing Script', author: 'Google', category: 'handwriting', cssFamily: '"Dancing Script", cursive', isGoogleFont: true },
+            { id: 'shadows-into-light', name: 'Shadows Into Light', author: 'Google', category: 'handwriting', cssFamily: '"Shadows Into Light", cursive', isGoogleFont: true },
+            { id: 'lobster', name: 'Lobster', author: 'Google', category: 'handwriting', cssFamily: '"Lobster", cursive', isGoogleFont: true },
+            { id: 'amatic-sc', name: 'Amatic SC', author: 'Google', category: 'handwriting', cssFamily: '"Amatic SC", cursive', isGoogleFont: true },
+            { id: 'courgette', name: 'Courgette', author: 'Google', category: 'handwriting', cssFamily: '"Courgette", cursive', isGoogleFont: true },
+            { id: 'permanent-marker', name: 'Permanent Marker', author: 'Google', category: 'handwriting', cssFamily: '"Permanent Marker", cursive', isGoogleFont: true },
+            { id: 'great-vibes', name: 'Great Vibes', author: 'Google', category: 'handwriting', cssFamily: '"Great Vibes", cursive', isGoogleFont: true },
+            { id: 'kaushan-script', name: 'Kaushan Script', author: 'Google', category: 'handwriting', cssFamily: '"Kaushan Script", cursive', isGoogleFont: true },
+            { id: 'satisfy', name: 'Satisfy', author: 'Google', category: 'handwriting', cssFamily: '"Satisfy", cursive', isGoogleFont: true },
+            { id: 'cookie', name: 'Cookie', author: 'Google', category: 'handwriting', cssFamily: '"Cookie", cursive', isGoogleFont: true },
+            { id: 'indie-flower', name: 'Indie Flower', author: 'Google', category: 'handwriting', cssFamily: '"Indie Flower", cursive', isGoogleFont: true },
+            { id: 'yellowtail', name: 'Yellowtail', author: 'Google', category: 'handwriting', cssFamily: '"Yellowtail", cursive', isGoogleFont: true },
+            { id: 'sacramento', name: 'Sacramento', author: 'Google', category: 'handwriting', cssFamily: '"Sacramento", cursive', isGoogleFont: true },
+            { id: 'handlee', name: 'Handlee', author: 'Google', category: 'handwriting', cssFamily: '"Handlee", cursive', isGoogleFont: true },
+            { id: 'tangerine', name: 'Tangerine', author: 'Google', category: 'handwriting', cssFamily: '"Tangerine", cursive', isGoogleFont: true },
+            { id: 'parisienne', name: 'Parisienne', author: 'Google', category: 'handwriting', cssFamily: '"Parisienne", cursive', isGoogleFont: true },
+
+            // Декоративные / Дисплейные (Display - помещены в sans-serif для фильтра, но круто выглядят)
+            { id: 'righteous', name: 'Righteous', author: 'Google', category: 'sans-serif', cssFamily: '"Righteous", sans-serif', isGoogleFont: true },
+            { id: 'bangers', name: 'Bangers', author: 'Google', category: 'handwriting', cssFamily: '"Bangers", cursive', isGoogleFont: true },
+            { id: 'creepster', name: 'Creepster', author: 'Google', category: 'handwriting', cssFamily: '"Creepster", cursive', isGoogleFont: true },
+            { id: 'fredericka-the-great', name: 'Fredericka the Great', author: 'Google', category: 'handwriting', cssFamily: '"Fredericka the Great", cursive', isGoogleFont: true },
+            { id: 'press-start-2p', name: 'Press Start 2P', author: 'Google', category: 'handwriting', cssFamily: '"Press Start 2P", cursive', isGoogleFont: true }, // Пиксельный
+            { id: 'vt323', name: 'VT323', author: 'Google', category: 'sans-serif', cssFamily: '"VT323", monospace', isGoogleFont: true }, // Ретро терминал
+            { id: 'monoton', name: 'Monoton', author: 'Google', category: 'sans-serif', cssFamily: '"Monoton", sans-serif', isGoogleFont: true },
+            { id: 'bungee', name: 'Bungee', author: 'Google', category: 'sans-serif', cssFamily: '"Bungee", sans-serif', isGoogleFont: true },
+            { id: 'audiowide', name: 'Audiowide', author: 'Google', category: 'sans-serif', cssFamily: '"Audiowide", sans-serif', isGoogleFont: true }, // Футуристичный
+            { id: 'black-ops-one', name: 'Black Ops One', author: 'Google', category: 'sans-serif', cssFamily: '"Black Ops One", sans-serif', isGoogleFont: true },
+            { id: 'russo-one', name: 'Russo One', author: 'Google', category: 'sans-serif', cssFamily: '"Russo One", sans-serif', isGoogleFont: true },
+            { id: 'orbitron', name: 'Orbitron', author: 'Google', category: 'sans-serif', cssFamily: '"Orbitron", sans-serif', isGoogleFont: true }, // Киберпанк
+            { id: 'exo', name: 'Exo', author: 'Google', category: 'sans-serif', cssFamily: '"Exo", sans-serif', isGoogleFont: true },
+            { id: 'play', name: 'Play', author: 'Google', category: 'sans-serif', cssFamily: '"Play", sans-serif', isGoogleFont: true },
+            { id: 'rajdhani', name: 'Rajdhani', author: 'Google', category: 'sans-serif', cssFamily: '"Rajdhani", sans-serif', isGoogleFont: true },
+            { id: 'tourney', name: 'Tourney', author: 'Google', category: 'sans-serif', cssFamily: '"Tourney", sans-serif', isGoogleFont: true },
+            { id: 'unifrakturmaguntia', name: 'UnifrakturMaguntia', author: 'Google', category: 'serif', cssFamily: '"UnifrakturMaguntia", serif', isGoogleFont: true }, // Готический
+
+            // Моноширинные (Monospace)
+            { id: 'roboto-mono', name: 'Roboto Mono', author: 'Google', category: 'sans-serif', cssFamily: '"Roboto Mono", monospace', isGoogleFont: true },
+            { id: 'fira-code', name: 'Fira Code', author: 'Google', category: 'sans-serif', cssFamily: '"Fira Code", monospace', isGoogleFont: true },
+            { id: 'source-code-pro', name: 'Source Code Pro', author: 'Google', category: 'sans-serif', cssFamily: '"Source Code Pro", monospace', isGoogleFont: true },
+            { id: 'space-mono', name: 'Space Mono', author: 'Google', category: 'sans-serif', cssFamily: '"Space Mono", monospace', isGoogleFont: true },
+            { id: 'ibm-plex-mono', name: 'IBM Plex Mono', author: 'Google', category: 'sans-serif', cssFamily: '"IBM Plex Mono", monospace', isGoogleFont: true },
+            { id: 'ubuntu-mono', name: 'Ubuntu Mono', author: 'Google', category: 'sans-serif', cssFamily: '"Ubuntu Mono", monospace', isGoogleFont: true },
+            { id: 'pt-mono', name: 'PT Mono', author: 'Google', category: 'sans-serif', cssFamily: '"PT Mono", monospace', isGoogleFont: true },
+            { id: 'anonymous-pro', name: 'Anonymous Pro', author: 'Google', category: 'sans-serif', cssFamily: '"Anonymous Pro", monospace', isGoogleFont: true }
+        ];
+
+        // Динамическая загрузка файла шрифта с сервера Google
+        const loadFontDynamically = (fontName) => {
+            const formattedName = fontName.replace(/ /g, '+');
+            const linkId = `font-${formattedName.toLowerCase()}`;
+            
+            // Если шрифт еще не загружен, создаем тег <link>
+            if (!document.getElementById(linkId)) {
+                const link = document.createElement('link');
+                link.id = linkId;
+                link.rel = 'stylesheet';
+                link.href = `https://fonts.googleapis.com/css2?family=${formattedName}:ital,wght@0,400;0,700;1,400&display=swap`;
+                document.head.appendChild(link);
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Элементы DOM
+            const fontList = document.getElementById('fontList');
+            const searchInput = document.getElementById('searchInput');
+            const categorySelect = document.getElementById('categorySelect');
+            const fontSizeSlider = document.getElementById('fontSizeSlider');
+            const letterSpacingSlider = document.getElementById('letterSpacingSlider');
+            const fontSizeDisplay = document.getElementById('fontSizeDisplay');
+            const letterSpacingDisplay = document.getElementById('letterSpacingDisplay');
+            const fontCountDisplay = document.getElementById('fontCountDisplay');
+            
+            const previewTextInput = document.getElementById('previewTextInput');
+            const mainPreviewText = document.getElementById('mainPreviewText');
+            
+            const currentFontName = document.getElementById('currentFontName');
+            const currentFontAuthor = document.getElementById('currentFontAuthor');
+            const btnDownload = document.getElementById('btnDownload');
+            const btnCopyCss = document.getElementById('btnCopyCss');
+
+            const menuBtn = document.getElementById('menuBtn');
+            const sideMenu = document.getElementById('sideMenu');
+            const menuOverlay = document.getElementById('menuOverlay');
+            const burgerLine1 = document.getElementById('burgerLine1');
+            const burgerLine2 = document.getElementById('burgerLine2');
+            const burgerLine3 = document.getElementById('burgerLine3');
+
+            const redirectModal = document.getElementById('redirectModal');
+            const btnModalYes = document.getElementById('btnModalYes');
+            const btnModalNo = document.getElementById('btnModalNo');
+            let linkToOpen = '';
+
+            let activeFont = null;
+
+            // Функция загрузки всех 1500+ шрифтов с открытого API
+            const fetchAllPlanetFonts = async () => {
+                try {
+                    fontList.innerHTML = '<div class="p-4 text-[10px] text-neon text-center uppercase animate-pulse">ПОДКЛЮЧЕНИЕ К ГЛОБАЛЬНОЙ БАЗЕ...</div>';
+                    
+                    const response = await fetch('https://api.fontsource.org/v1/fonts');
+                    if (!response.ok) throw new Error('API blocked or unavailable');
+                    const data = await response.json();
+
+                    // Преобразуем данные API в наш формат
+                    const apiFonts = data.map(f => ({
+                        id: f.id,
+                        name: f.family,
+                        author: 'Open Source / Google',
+                        category: f.category || 'sans-serif',
+                        cssFamily: `"${f.family}", ${f.category || 'sans-serif'}`,
+                        isGoogleFont: true
+                    }));
+
+                    // Объединяем наши локальные с мировыми и убираем дубликаты
+                    const existingIds = new Set(fontsData.map(f => f.id));
+                    const newFonts = apiFonts.filter(f => !existingIds.has(f.id));
+                    fontsData = [...fontsData, ...newFonts];
+                    
+                    renderFontList(fontsData);
+                } catch (error) {
+                    console.warn('API недоступно. Загружена резервная оффлайн-база:', error);
+                    // Ошибка игнорируется, так как мы добавили массив резервных шрифтов в fontsData
+                    renderFontList(fontsData);
+                }
+            };
+
+            const renderFontList = (fonts) => {
+                fontList.innerHTML = '';
+                fontCountDisplay.textContent = fonts.length;
+
+                if (fonts.length === 0) {
+                    fontList.innerHTML = '<div class="p-4 text-xs text-textDim text-center">НИЧЕГО НЕ НАЙДЕНО</div>';
+                    return;
+                }
+
+                // Моментальная загрузка всех шрифтов без ограничений
+                fonts.forEach((font, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'p-3 cursor-pointer border border-transparent hover:bg-red-900/20 hover:border-borderRed transition-all rounded group flex flex-col';
+                    
+                    item.innerHTML = `
+                        <div class="text-sm font-bold text-textBright group-hover:text-neon group-hover:shadow-text-neon transition-all font-mono">
+                            ${font.name}
+                        </div>
+                        <div class="text-[10px] text-textDim mt-1 uppercase">
+                            ${font.category}
+                        </div>
+                    `;
+                    
+                    item.addEventListener('click', () => selectFont(font));
+                    fontList.appendChild(item);
+
+                    // Выбираем первый шрифт по умолчанию
+                    if (index === 0 && !activeFont && searchInput.value === '') {
+                        selectFont(font);
+                    }
+                });
+            };
+
+            const selectFont = (font) => {
+                activeFont = font;
+                
+                // Если шрифт из интернета - подгружаем файл на лету
+                if (font.isGoogleFont) {
+                    loadFontDynamically(font.name);
+                }
+                
+                // Обновляем превью
+                mainPreviewText.style.fontFamily = font.cssFamily;
+                
+                // Обновляем информацию внизу
+                currentFontName.textContent = font.name;
+                currentFontAuthor.textContent = `АВТОР: ${font.author.toUpperCase()}`;
+                
+                // Показываем кнопки
+                btnDownload.classList.remove('hidden');
+                btnCopyCss.classList.remove('hidden');
+                
+                // Настраиваем кнопку скачивания
+                btnDownload.onclick = () => triggerRealDownload(font);
+                btnCopyCss.onclick = () => copyToClipboard(`font-family: ${font.cssFamily};`);
+            };
+
+            const triggerRealDownload = (font) => {
+                // Изменяем текст кнопки для визуального фидбека
+                const originalContent = btnDownload.innerHTML;
+                btnDownload.innerHTML = '<i class="fa-solid fa-spinner fa-spin mr-2"></i>ЗАГРУЗКА...';
+                btnDownload.classList.add('bg-neon', 'text-black');
+
+                setTimeout(() => {
+                    if (font.isGoogleFont) {
+                        // РЕАЛЬНОЕ скачивание ZIP архива шрифта с серверов Google
+                        const formattedName = font.name.replace(/ /g, '+');
+                        const downloadUrl = `https://fonts.google.com/download?family=${formattedName}`;
+                        
+                        const a = document.createElement('a');
+                        a.href = downloadUrl;
+                        // Атрибут download подсказывает браузеру скачать файл
+                        a.setAttribute('download', `${font.name}.zip`);
+                        document.body.appendChild(a);
+                        a.click();
+                        document.body.removeChild(a);
+                    } else {
+                        // Для системных шрифтов (Comic Sans) мы не можем украсть файл с ПК.
+                        // Поэтому генерируем фейковый текстовый файл-заглушку с расширением .ttf,
+                        // чтобы продемонстрировать функционал скачивания.
+                        const content = `Это системный шрифт (${font.name}). \nБраузер не может скачивать локальные файлы Windows/Mac. \nНо механизм скачивания работает!`;
+                        const blob = new Blob([content], { type: 'text/plain' });
+                        const url = window.URL.createObjectURL(blob);
+                        
+                        const a = document.createElement('a');
+                        a.href = url;
+                        // Создаем фейковый .ttf файл
+                        a.download = `${font.id}-system-mock.ttf`;
+                        document.body.appendChild(a);
+                        a.click();
+                        
+                        // Очистка
+                        window.URL.revokeObjectURL(url);
+                        document.body.removeChild(a);
+                    }
+
+                    // Возвращаем кнопку в исходное состояние
+                    btnDownload.innerHTML = '<i class="fa-solid fa-check mr-2"></i>СКАЧАНО';
+                    setTimeout(() => {
+                        btnDownload.innerHTML = originalContent;
+                        btnDownload.classList.remove('bg-neon', 'text-black');
+                    }, 2000);
+                }, 500); // Небольшая задержка для анимации загрузки
+            };
+
+            // Копирование в буфер
+            const copyToClipboard = (text) => {
+                const textArea = document.createElement("textarea");
+                textArea.value = text;
+                document.body.appendChild(textArea);
+                textArea.select();
+                try {
+                    document.execCommand('copy');
+                    const originalHtml = btnCopyCss.innerHTML;
+                    btnCopyCss.innerHTML = '<i class="fa-solid fa-check mr-2"></i>СКОПИРОВАНО';
+                    btnCopyCss.classList.add('text-neon', 'border-neon');
+                    setTimeout(() => {
+                        btnCopyCss.innerHTML = originalHtml;
+                        btnCopyCss.classList.remove('text-neon', 'border-neon');
+                    }, 2000);
+                } catch (err) {
+                    console.error('Ошибка копирования', err);
+                }
+                document.body.removeChild(textArea);
+            };
+
+            
+            // Фильтрация
+            const filterFonts = () => {
+                const term = searchInput.value.toLowerCase();
+                const cat = categorySelect.value;
+                
+                const filtered = fontsData.filter(font => {
+                    const matchSearch = font.name.toLowerCase().includes(term);
+                    const matchCat = cat === 'all' || font.category === cat;
+                    return matchSearch && matchCat;
+                });
+                
+                renderFontList(filtered);
+            };
+
+            searchInput.addEventListener('input', filterFonts);
+            categorySelect.addEventListener('change', filterFonts);
+
+            // Текст превью
+            previewTextInput.addEventListener('input', (e) => {
+                const text = e.target.value.trim() === '' ? 'ПРЕВЬЮ ПУСТО' : e.target.value;
+                mainPreviewText.textContent = text;
+            });
+
+            // Ползунок размера
+            fontSizeSlider.addEventListener('input', (e) => {
+                const val = e.target.value;
+                fontSizeDisplay.textContent = `${val}px`;
+                mainPreviewText.style.fontSize = `${val}px`;
+            });
+
+            // Ползунок интервала
+            letterSpacingSlider.addEventListener('input', (e) => {
+                const val = e.target.value;
+                letterSpacingDisplay.textContent = `${val}px`;
+                mainPreviewText.style.letterSpacing = `${val}px`;
+            });
+
+            // Логика выезжающего бургер-меню с анимацией
+            let isMenuOpen = false;
+
+            const toggleMenu = () => {
+                isMenuOpen = !isMenuOpen;
+                if (isMenuOpen) {
+                    // Открываем меню
+                    sideMenu.classList.remove('-translate-x-full');
+                    sideMenu.classList.add('translate-x-0');
+                    
+                    // Показываем затемнение
+                    menuOverlay.classList.remove('hidden');
+                    setTimeout(() => menuOverlay.classList.remove('opacity-0'), 10);
+
+                    // Анимация бургер -> крестик
+                    burgerLine1.style.transform = 'translateY(10.5px) rotate(45deg)';
+                    burgerLine2.style.opacity = '0';
+                    burgerLine3.style.transform = 'translateY(-10.5px) rotate(-45deg)';
+                } else {
+                    // Закрываем меню
+                    sideMenu.classList.add('-translate-x-full');
+                    sideMenu.classList.remove('translate-x-0');
+                    
+                    // Скрываем затемнение
+                    menuOverlay.classList.add('opacity-0');
+                    setTimeout(() => menuOverlay.classList.add('hidden'), 300);
+
+                    // Анимация крестик -> бургер
+                    burgerLine1.style.transform = 'none';
+                    burgerLine2.style.opacity = '1';
+                    burgerLine3.style.transform = 'none';
+                }
+            };
+
+            menuBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                toggleMenu();
+            });
+
+            menuOverlay.addEventListener('click', () => {
+                if(isMenuOpen) toggleMenu();
+            });
+
+            // Логика модального окна перенаправления
+            window.openConfirm = (url) => {
+                linkToOpen = url;
+                redirectModal.classList.remove('hidden');
+                if(isMenuOpen) toggleMenu(); // Закрываем меню при открытии модалки
+            };
+
+            btnModalYes.addEventListener('click', () => {
+                if (linkToOpen) {
+                    window.open(linkToOpen, '_blank'); // Открывает ссылку в новой вкладке
+                    redirectModal.classList.add('hidden'); // Закрываем окно после перехода
+                    linkToOpen = '';
+                }
+            });
+
+            btnModalNo.addEventListener('click', () => {
+                redirectModal.classList.add('hidden');
+                linkToOpen = '';
+            });
+
+            // Инициализация глобальной базы
+            fetchAllPlanetFonts();
+            
+            // Применяем начальные значения ползунков к превью
+            mainPreviewText.style.fontSize = `${fontSizeSlider.value}px`;
+            mainPreviewText.textContent = previewTextInput.value;
+        });
+    </script>
+</body>
+</html>
